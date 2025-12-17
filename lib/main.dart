@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -10,7 +11,12 @@ Future<void> main() async {
   await Firebase.initializeApp();
 
   FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
-
+  // Capture uncaught asynchronous errors
+  // PlatformDispatcher.instance.onError = (error, stack) {
+  //   FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+  //   return true;
+  // };
+  // runApp(const MyApp());
   runZonedGuarded(() {
     runApp(MyApp());
   }, (error, stackTrace) {
@@ -27,6 +33,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Crashlytics Todo App',
       home: const TodoScreen(),
+      // home: const HomeScreen(),
     );
   }
 }
