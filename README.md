@@ -1,16 +1,61 @@
-# firebase_crashlytics_app
+# Firebase Crashlytics App
 
-A new Flutter project.
+একটি Flutter অ্যাপ যা **Firebase Crashlytics** ব্যবহার করে রিয়েল-টাইম ক্র্যাশ রিপোর্টিং এবং এরর ট্র্যাকিং-এর জন্য।
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## 1️⃣ পরিচিতি
 
-A few resources to get you started if this is your first Flutter project:
+**Firebase Crashlytics** হলো একটি real-time crash reporting tool, যা ডেভেলপারদের সাহায্য করে:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- অ্যাপে ক্র্যাশ ধরতে
+- এরর analyze করতে
+- দ্রুত fix করতে
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+এটি ইউজারের ডিভাইসে ঘটে যাওয়া সমস্যার বাস্তব তথ্য প্রদান করে।
+
+---
+
+## 2️⃣ কেন Firebase Crashlytics ব্যবহার করবেন?
+
+- **রিয়েল-টাইম রিপোর্টিং** → ইউজারের ক্র্যাশ সঙ্গে সঙ্গে দেখুন।
+- **ক্র্যাশ প্রায়োরিটি** → বেশি মানুষ affected হলে priority বেশি।
+- **ডিটেইল ইনফরমেশন** → Stack trace, OS, Device, App version ইত্যাদি।
+- **সহজ ইন্টিগ্রেশন** → FlutterFire CLI দিয়ে সহজে integrate করা যায়।
+
+---
+
+## 3️⃣ ইনস্টলেশন
+
+### ধাপ ১: Dependencies যোগ করুন
+
+`pubspec.yaml` এ যোগ করুন:
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^2.0.0
+  firebase_crashlytics: ^3.0.0
+
+
+import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'todo_screen.dart';
+import 'dart:async';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+
+  // Flutter framework এর error ধরতে
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterError;
+
+  // অন্য সব error ধরতে
+  runZonedGuarded(() {
+    runApp(MyApp());
+  }, (error, stackTrace) {
+    FirebaseCrashlytics.instance.recordError(error, stackTrace);
+  });
+}
